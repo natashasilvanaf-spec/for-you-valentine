@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Something For You 🤍</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#fbc2eb,#a6c1ee);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    text-align:center;
+}
+
+.container{
+    background:white;
+    padding:40px;
+    border-radius:25px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.15);
+    max-width:500px;
+    width:90%;
+}
+
+.slide{ display:none; }
+.active{ display:block; }
+
+button{
+    margin-top:20px;
+    padding:8px 20px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    background:#ff4b7d;
+    color:white;
+    transition:0.3s;
+}
+
+button:hover{ transform:scale(1.1); }
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,80px);
+    gap:5px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.cell{
+    width:80px;
+    height:80px;
+    font-size:30px;
+    background:#ffe4ec;
+    border-radius:10px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+    <h2>Hi [agungggg] 🤍</h2>
+    <p>
+       Happy Valentine's Day🤍
+       I hope today treats you well. 
+       And if it doesn't... 
+       maybe I can be your small highlight of the day. .  
+    </p>
+    <button onclick="nextSlide()">Next →</button>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+   <p>
+    I don’t know what you did,
+    but somehow you became part of my daily thoughts.
+   </p>
+   <p>
+    And honestly?
+    I didn’t even sign up for that.
+   </p>
+    <button onclick="nextSlide()">Next →</button>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+    <p>
+        Fun facts about you (according to me):
+    </p>
+    <p>
+        • Lives in my head rent free. 
+                • Your name upgrades my mood instantly.
+        • You’re suspiciously good at making me smile.
+        • I might pretend to be chill, but I’m not that chill.
+        
+    </p>
+    <button onclick="nextSlide()">Next →</button>
+</div>
+
+<!-- SLIDE 4 - GAME -->
+<div class="slide">
+    <h3>Okay but first…</h3>
+    <p>Beat me at Tic Tac Toe 😌</p>
+
+    <div class="grid" id="board"></div>
+    <p id="status"></p>
+
+    <button onclick="resetGame()">Restart</button>
+    <button onclick="nextSlide()">Skip →</button>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+    <h3>So here’s the real question 🤍</h3>
+    <p>
+        Do you maybe… kinda… like me too?
+    </p>
+
+    <div style="position:relative; height:100px; margin-top:20px;">
+        <button onclick="finalSlide()" 
+        style="position:absolute; left:30%;">
+            Yes 💗
+        </button>
+
+        <button id="noBtn" 
+        onmouseover="moveNo()" 
+        style="position:absolute; left:60%; background:#ccc; color:black;">
+            No 🙈
+        </button>
+    </div>
+</div>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll(".slide");
+
+function nextSlide(){
+    slides[currentSlide].classList.remove("active");
+    currentSlide++;
+    if(currentSlide >= slides.length) currentSlide = slides.length-1;
+    slides[currentSlide].classList.add("active");
+}
+
+function finalSlide(){
+    document.body.innerHTML = `
+    <div style="display:flex;justify-content:center;align-items:center;height:100vh;background:linear-gradient(135deg,#fbc2eb,#a6c1ee);text-align:center;">
+        <div style="background:white;padding:40px;border-radius:25px;box-shadow:0 15px 35px rgba(0,0,0,0.15);max-width:500px;">
+            <h2 style="color:#ff4b7d;">Okay… I’m smiling now 🤍</h2>
+            <p>
+                No pressure. No rush.  
+                I just think something cute might be starting here.
+            </p>
+        </div>
+    </div>
+    `;
+}
+
+/* ✅ PINDAHKAN moveNo KE LUAR */
+function moveNo(){
+    const button = document.getElementById("noBtn");
+    const parent = button.parentElement;
+
+    const maxX = parent.clientWidth - button.offsetWidth;
+    const maxY = parent.clientHeight - button.offsetHeight;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    button.style.left = x + "px";
+    button.style.top = y + "px";
+}
+
+/* TIC TAC TOE */
+let board = ["","","","","","","","",""];
+let currentPlayer = "X";
+const boardElement = document.getElementById("board");
+const statusText = document.getElementById("status");
+
+function createBoard(){
+    boardElement.innerHTML = "";
+    board.forEach((cell,index)=>{
+        const div = document.createElement("div");
+        div.classList.add("cell");
+        div.innerText = cell;
+        div.addEventListener("click",()=>makeMove(index));
+        boardElement.appendChild(div);
+    });
+}
+
+function makeMove(index){
+    if(board[index] !== "") return;
+    board[index] = currentPlayer;
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    createBoard();
+    checkWinner();
+}
+
+function checkWinner(){
+    const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    for(let pattern of winPatterns){
+        const [a,b,c] = pattern;
+        if(board[a] && board[a] === board[b] && board[a] === board[c]){
+            statusText.innerText = board[a] + " wins!";
+            return;
+        }
+    }
+}
+
+function resetGame(){
+    board = ["","","","","","","","",""];
+    currentPlayer = "X";
+    statusText.innerText = "";
+    createBoard();
+}
+
+createBoard();
+</script>
